@@ -581,6 +581,20 @@ suite("photographs, questions, library and billing", () => {
       .rejects.toThrow(/operations/i);
   });
 
+  test("two contract saves in the same millisecond both land, and one stays active", async () => {
+    const realNow = Date.now;
+    Date.now = () => 1_800_000_000_000;
+    try {
+      await setContract(sql, OPS, schoolId, { shape: "FREE", academicYear: "2027-28" });
+      await setContract(sql, OPS, schoolId, { shape: "FREE", academicYear: "2027-28" });
+    } finally {
+      Date.now = realNow;
+    }
+    const [{ n }] = await sql`
+      SELECT COUNT(*)::int AS n FROM vita_hero.school_contracts WHERE school_id = ${schoolId} AND active = true`;
+    expect(n).toBe(1);
+  });
+
   test("an invoice bills only children whose results were actually released", async () => {
     await setContract(sql, OPS, schoolId, {
       shape: "PER_STUDENT_YEAR", ratePaise: 15000, academicYear: "2027-28",

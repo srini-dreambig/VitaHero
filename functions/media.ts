@@ -173,7 +173,7 @@ export async function uploadFindingPhoto(
     );
   }
 
-  const id = `ph_${campId.slice(-8)}_${slugify(kidId).slice(0, 14)}_${Date.now().toString(36)}`;
+  const id = `ph_${campId.slice(-8)}_${slugify(kidId).slice(0, 14)}_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 6)}`;
   // Postgres does the base64 decode, so this works the same on the Workers
   // driver and on node-postgres without either needing a Buffer.
   await sql.query(

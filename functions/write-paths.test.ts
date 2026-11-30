@@ -117,7 +117,8 @@ async function mint(profileId: string, surface: string): Promise<string> {
  * the harness. Sessions and the access log are excluded now, and the status
  * assertion below is what actually carries the weight.
  */
-const WROTE = /^\s*(INSERT|UPDATE|DELETE)\b/i;
+// A write can also open with WITH, when a CTE does it in one statement.
+const WROTE = /^\s*(?:WITH\b[\s\S]*?\b)?(INSERT|UPDATE|DELETE)\b/i;
 const PLUMBING = /vita_hero\.(sessions|record_access|schema_meta)\b/i;
 
 type As = "ops" | "guardian" | "doctor" | "dietician";

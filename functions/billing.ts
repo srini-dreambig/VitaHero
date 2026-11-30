@@ -131,9 +131,14 @@ export async function setContract(
     throw new ApiError(400, "A paid contract needs a rate", "NO_RATE");
   }
 
-  await sql`UPDATE vita_hero.school_contracts SET active = false WHERE school_id = ${schoolId}`;
-  const id = `con_${slugify(schoolId).slice(0, 20)}_${Date.now().toString(36)}`;
+  // A random suffix, so two saves in the same millisecond do not collide, and
+  // one statement, so the old contract is switched off only if the new one is
+  // written: a failed save never leaves a school with no contract.
+  const id = `con_${slugify(schoolId).slice(0, 20)}_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   await sql`
+    WITH retired AS (
+      UPDATE vita_hero.school_contracts SET active = false WHERE school_id = ${schoolId}
+    )
     INSERT INTO vita_hero.school_contracts
       (id, school_id, shape, rate_paise, academic_year, starts_on, ends_on, notes, active, created_by)
     VALUES (${id}, ${schoolId}, ${shape}, ${rate}, ${String(body.academicYear || "")},
