@@ -223,7 +223,7 @@ def main():
     if os.environ.get("SKIP_EXTERNAL", "").lower() == "true":
         return
 
-    name = os.environ.get("EXTERNAL_GROUP", "").strip() or "External testers"
+    name = os.environ.get("EXTERNAL_GROUP", "").strip() or "vitahero-external-testers"
     ext = next((g for g in groups if not g["attributes"].get("isInternalGroup") and g["attributes"]["name"] == name), None)
     if not ext:
         ext = must("POST", "/betaGroups", {"data": {

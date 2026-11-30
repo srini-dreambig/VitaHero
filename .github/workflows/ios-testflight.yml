@@ -15,7 +15,7 @@ on:
       external_group:
         description: 'External TestFlight group'
         required: false
-        default: 'External testers'
+        default: 'vitahero-external-testers'
       external:
         description: 'Also send to the external group (Beta App Review)'
         type: boolean
