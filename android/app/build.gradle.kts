@@ -49,8 +49,9 @@ android {
         // 1.1.13: near vision on its own, and the glasses prescription as a table.
         // 1.1.14: the growth and nutrition tabs show what the camp measured.
         // 1.1.15: dietician menus with amounts per age group; children always get a colour.
-        versionCode = 1789668249
-        versionName = "1.1.15"
+        // 1.1.16: a child's plan shows only that child's age group.
+        versionCode = 1789668250
+        versionName = "1.1.16"
 
         // Backend URL + auth (client-safe). AI Toolkit secrets live on the Cloudflare Worker only.
         //

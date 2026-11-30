@@ -1,0 +1,57 @@
+# Give an uploaded iOS build to TestFlight testers: internal groups straight
+# away, the external group after Apple's Beta App Review. Run it after
+# "Build & Publish iOS App" has uploaded the build.
+#
+# It never submits to App Store review and never adds or removes testers.
+name: iOS TestFlight testers
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'Build number (blank = newest upload)'
+        required: false
+        default: ''
+      external_group:
+        description: 'External TestFlight group'
+        required: false
+        default: 'External testers'
+      external:
+        description: 'Also send to the external group (Beta App Review)'
+        type: boolean
+        default: true
+      whats_new:
+        description: 'What to test'
+        required: false
+        default: ''
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install 'pyjwt[crypto]==2.10.1'
+
+      - name: Send to testers
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          BUNDLE_ID: com.vitahero.health
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          EXTERNAL_GROUP: ${{ inputs.external_group }}
+          SKIP_EXTERNAL: ${{ inputs.external == false }}
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: |
+          KEY="$RUNNER_TEMP/asc.p8"
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY"
+          chmod 600 "$KEY"
+          ASC_KEY_PATH="$KEY" python3 ios/tools/testflight_distribute.py
+          rm -f "$KEY"
