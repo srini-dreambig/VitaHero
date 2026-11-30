@@ -1,0 +1,75 @@
+# Get an App Store version ready for review: version record, build, manual +
+# phased release, App Review Information. Then list what is still missing.
+#
+# It never submits for review and never releases. "Add for Review" stays a
+# person's click in App Store Connect.
+name: iOS App Store prepare
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (must match the build, e.g. 1.1.16)'
+        required: true
+      build_number:
+        description: 'Build number (e.g. 112)'
+        required: true
+      contact_first_name:
+        description: 'App Review contact: first name'
+        required: false
+        default: ''
+      contact_last_name:
+        description: 'Contact: last name'
+        required: false
+        default: ''
+      contact_phone:
+        description: 'Contact: phone, with country code'
+        required: false
+        default: ''
+      contact_email:
+        description: 'Contact: email'
+        required: false
+        default: ''
+      demo_account_name:
+        description: 'Demo sign-in user name (the password is typed by hand)'
+        required: false
+        default: ''
+      review_notes:
+        description: 'Notes for the reviewer'
+        required: false
+        default: ''
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install 'pyjwt[crypto]==2.10.1'
+
+      - name: Prepare the version
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          BUNDLE_ID: com.vitahero.health
+          VERSION: ${{ inputs.version }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          CONTACT_FIRST_NAME: ${{ inputs.contact_first_name }}
+          CONTACT_LAST_NAME: ${{ inputs.contact_last_name }}
+          CONTACT_PHONE: ${{ inputs.contact_phone }}
+          CONTACT_EMAIL: ${{ inputs.contact_email }}
+          DEMO_ACCOUNT_NAME: ${{ inputs.demo_account_name }}
+          REVIEW_NOTES: ${{ inputs.review_notes }}
+        run: |
+          KEY="$RUNNER_TEMP/asc.p8"
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY"
+          chmod 600 "$KEY"
+          ASC_KEY_PATH="$KEY" python3 ios/tools/appstore_prepare.py
+          rm -f "$KEY"
