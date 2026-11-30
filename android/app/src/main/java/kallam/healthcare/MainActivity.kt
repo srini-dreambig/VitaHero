@@ -1,5 +1,6 @@
 package kallam.healthcare
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.app.AlarmManager
 import android.content.Intent
@@ -107,6 +108,8 @@ class MainActivity : ComponentActivity() {
 
             CompositionLocalProvider(LocalAppLocale provides locale) {
                 AppTheme(darkTheme = darkTheme) {
+                    // Each screen handles its own insets, so the outer padding is not applied.
+                    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
                     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
                         AppNavigation(
                             invitePhone = invitePhoneState.value,

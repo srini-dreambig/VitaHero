@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -311,7 +312,7 @@ fun AppNavigation(
 
         composable(Routes.AUTH) {
             LaunchedEffect(Unit) { appViewModel.clearAuthError() }
-            val activity = LocalContext.current as? Activity
+            val activity = LocalActivity.current
 
             AuthScreen(
                 isLoading = authLoading,
@@ -347,7 +348,7 @@ fun AppNavigation(
             val n = backStack.arguments?.getString("name").orEmpty()
 
             LaunchedEffect(Unit) { appViewModel.clearAuthError() }
-            val activity = LocalContext.current as? Activity
+            val activity = LocalActivity.current
 
             val otpError by appViewModel.authError.collectAsState()
             val otpVerifying by appViewModel.authLoading.collectAsState()
