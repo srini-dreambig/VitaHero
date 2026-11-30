@@ -1,20 +1,17 @@
-# Check the backend. Deploying it is Cloudflare's job, not this file's.
+# Check the backend. This file never deploys it.
 #
 # There used to be a deploy job here as well, and that was one deploy path too
-# many. Cloudflare Workers Builds is connected to this repository and deploys
-# on every push; this workflow also had credentials to deploy the same worker.
-# Two things deploying one worker is how a commit touching a single Python file
-# ended up published as a website, with neither path aware of the other.
+# many: two things deploying one worker is how a commit touching a single
+# Python file ended up published as a website, with neither path aware of the
+# other.
 #
-# So there is one deploy path now — Workers Builds, configured with `functions`
-# as its root directory so it finds functions/wrangler.toml — and this file
-# does what it was always best at: running the SQL suites against a real
-# Postgres, which is the thing a deploy cannot do for itself.
-#
-# It does not gate the deploy. Workers Builds will publish whether this passes
-# or not, which is worth knowing: a red tick here means the thing on production
-# is already the thing that failed. .github/workflows/production-health.yml is
-# the backstop that notices.
+# A push does not deploy the worker. It is deployed by hand with
+# `npx wrangler deploy` from functions/ (see the notes at the top of
+# functions/wrangler.toml, including the stale Workers Builds connection to the
+# old repository). So this workflow is the gate: deploy only a commit whose
+# checks here are green. It runs the SQL suites against a real Postgres, which
+# is the thing a deploy cannot do for itself, plus a dry-run build.
+# .github/workflows/production-health.yml checks the hostname afterwards.
 name: Worker checks
 
 on:

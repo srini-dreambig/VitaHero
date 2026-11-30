@@ -11,8 +11,11 @@
 #
 # Deliberately absent:
 #
-#   account_id — supplied as the CLOUDFLARE_ACCOUNT_ID secret, so which
-#     account this deploys to is not a fact committed to a public repository.
+#   account_id — supplied by the CLOUDFLARE_ACCOUNT_ID environment variable
+#     (or the wrangler login, when it has only one account), so which account
+#     this deploys to is not a fact committed to a public repository. A stale
+#     value there makes `wrangler deploy` fail with "Authentication error
+#     [code: 10000]" even though the login is fine.
 #   nodejs_compat — the worker is WebCrypto and fetch throughout, and the Neon
 #     driver is the HTTP one. Turning on a compatibility flag that nothing
 #     needs changes the runtime for no reason.
@@ -21,9 +24,21 @@
 
 # ─── How this is deployed ───────────────────────────────────
 #
-# Cloudflare Workers Builds, connected to this repository, deploying on every
-# push. Its settings live in the dashboard, not here, which is exactly how they
-# went wrong unnoticed — so they are written down:
+# By hand, from a checkout of main:
+#
+#   cd functions
+#   npx wrangler deploy
+#
+# A push does NOT deploy. As of 2026-11-30 the dashboard's Workers Builds
+# connection points at the old srini-dreambig/rork-kidhero-health-latest
+# repository (last pushed in September), not this one; every deploy since has
+# been a manual `wrangler deploy` from this repository. A push to that old
+# repository would rebuild the Worker from its September code, so the
+# connection should be removed or re-pointed here.
+#
+# If Workers Builds is connected to this repository again, these are the
+# settings it needs. They live in the dashboard, not here, which is exactly how
+# they went wrong unnoticed — so they are written down:
 #
 #   Workers & Pages -> vitahero -> Settings -> Build
 #     Root directory   functions
@@ -41,9 +56,9 @@
 # deck that has since been removed; with nothing to serve it publishes an empty
 # site, which is the same outage with less to look at.
 #
-# There is no second deploy path. The GitHub Actions workflow runs the tests
-# and does not deploy, because two things deploying one Worker is what let this
-# go unseen. production-health.yml checks the hostname afterwards.
+# Keep it to one deploy path: manual, or Workers Builds, never both plus a CI
+# job. The GitHub Actions workflow runs the tests and does not deploy, because
+# two things deploying one Worker is what let this go unseen. production-health.yml checks the hostname afterwards.
 
 # Matches the Worker that Workers Builds actually created. It was named
 # "vitahero" in the dashboard, and the dashboard's name wins — so a
