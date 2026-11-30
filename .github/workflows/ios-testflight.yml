@@ -28,6 +28,22 @@ on:
         description: 'Fill empty Test Information from the App Store listing and App Review details'
         type: boolean
         default: false
+      contact_first_name:
+        description: 'Test Information contact: first name (with fill_test_info)'
+        required: false
+        default: ''
+      contact_last_name:
+        description: 'Contact: last name'
+        required: false
+        default: ''
+      contact_phone:
+        description: 'Contact: phone, with country code'
+        required: false
+        default: ''
+      contact_email:
+        description: 'Contact: email (also the feedback email if empty)'
+        required: false
+        default: ''
 
 jobs:
   distribute:
@@ -54,6 +70,10 @@ jobs:
           SKIP_EXTERNAL: ${{ inputs.external == false }}
           WHATS_NEW: ${{ inputs.whats_new }}
           FILL_TEST_INFO: ${{ inputs.fill_test_info }}
+          CONTACT_FIRST_NAME: ${{ inputs.contact_first_name }}
+          CONTACT_LAST_NAME: ${{ inputs.contact_last_name }}
+          CONTACT_PHONE: ${{ inputs.contact_phone }}
+          CONTACT_EMAIL: ${{ inputs.contact_email }}
         run: |
           KEY="$RUNNER_TEMP/asc.p8"
           printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY"

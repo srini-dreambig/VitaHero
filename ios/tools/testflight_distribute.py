@@ -95,6 +95,15 @@ def fill_test_information(app_id):
     keys = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail",
             "demoAccountName", "demoAccountPassword", "demoAccountRequired", "notes")
     patch = {k: review[k] for k in keys if review.get(k) not in (None, "") and not have.get(k)}
+    # A contact given to the workflow wins over anything copied or stored.
+    given = {"contactFirstName": os.environ.get("CONTACT_FIRST_NAME", ""),
+             "contactLastName": os.environ.get("CONTACT_LAST_NAME", ""),
+             "contactPhone": os.environ.get("CONTACT_PHONE", ""),
+             "contactEmail": os.environ.get("CONTACT_EMAIL", "")}
+    given = {k: v.strip() for k, v in given.items() if v.strip()}
+    patch.update(given)
+    if given.get("contactEmail"):
+        review = {**review, "contactEmail": given["contactEmail"]}
     if patch and bd.get("id"):
         must("PATCH", f"/betaAppReviewDetails/{bd['id']}",
              {"data": {"type": "betaAppReviewDetails", "id": bd["id"], "attributes": patch}})
