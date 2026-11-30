@@ -53,7 +53,8 @@ private const val MAX_ITEMS = 15
 internal fun MenuEditor(meals: SnapshotStateList<MenuMealDto>, childAgeGroup: String = "") {
     Text("Menu", style = MaterialTheme.typography.titleMedium)
     Text(
-        "The same foods for every age. Fill in how much for each age group; " +
+        if (childAgeGroup in MENU_AGE_GROUPS) "Fill in how much for this child's age group."
+        else "The same foods for every age. Fill in how much for each age group; " +
             "each family sees the amount for their own child.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -139,6 +140,8 @@ private fun MealHeader(mi: Int, m: MenuMealDto, meals: SnapshotStateList<MenuMea
     }
 }
 
+private val CHILD_AGE_LABEL = mapOf("UNDER_5" to "0–5 years", "AGE_6_10" to "6–10 years", "AGE_11_16" to "11–16 years")
+
 @Composable
 private fun ItemFields(
     item: MenuItemDto,
@@ -156,12 +159,16 @@ private fun ItemFields(
         AppTextButton("Remove", onRemove, tone = Tone.Alert)
     }
     Spacer(Modifier.height(AppSpacing.xs))
+    // For one child, only that child's age group is shown; the amounts for the
+    // other groups stay in the plan untouched.
+    val groups = if (childAgeGroup in MENU_AGE_GROUPS) listOf(childAgeGroup) else MENU_AGE_GROUPS
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-        MENU_AGE_GROUPS.forEach { g ->
+        groups.forEach { g ->
+            val age = MENU_AGE_LABEL[g] ?: g
             AppTextField(
                 value = item.qty[g] ?: "",
                 onValueChange = { onChange(item.copy(qty = item.qty + (g to it.take(60)))) },
-                label = (MENU_AGE_LABEL[g] ?: g) + if (g == childAgeGroup) " ✓" else "",
+                label = if (groups.size == 1) "Amount for ${CHILD_AGE_LABEL[g] ?: age}" else age,
                 placeholder = "Amount",
                 modifier = Modifier.weight(1f),
             )

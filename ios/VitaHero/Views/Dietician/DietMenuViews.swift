@@ -16,14 +16,17 @@ private func limited(_ binding: Binding<String>, _ max: Int) -> Binding<String> 
 
 struct MenuEditorView: View {
     @Binding var meals: [MenuMeal]
-    /// The child's age group when writing for one child, so its column is marked.
+    /// The child's age group when writing for one child: only its amount is shown.
     var childAgeGroup = ""
+    private static let childAgeLabels = ["UNDER_5": "0–5 years", "AGE_6_10": "6–10 years", "AGE_11_16": "11–16 years"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Menu").font(.vh(.subheadline, .semibold))
-            Text("The same foods for every age. Fill in how much for each age group; "
-                 + "each family sees the amount for their own child.")
+            Text(DietMenu.ageGroups.contains(childAgeGroup)
+                 ? "Fill in how much for this child's age group."
+                 : "The same foods for every age. Fill in how much for each age group; "
+                   + "each family sees the amount for their own child.")
                 .font(.vh(.footnote)).foregroundColor(.secondary)
             ForEach($meals) { $meal in
                 mealCard($meal)
@@ -110,9 +113,13 @@ struct MenuEditorView: View {
                     .buttonStyle(.borderless)
                     .frame(minHeight: 44)
             }
+            // For one child, only that child's age group is shown; the amounts
+            // for the other groups stay in the plan untouched.
+            let groups = DietMenu.ageGroups.contains(childAgeGroup) ? [childAgeGroup] : DietMenu.ageGroups
             HStack(alignment: .bottom, spacing: 6) {
-                ForEach(DietMenu.ageGroups, id: \.self) { g in
-                    TextFieldRow(label: (DietMenu.ageLabels[g] ?? g) + (g == childAgeGroup ? " ✓" : ""),
+                ForEach(groups, id: \.self) { g in
+                    let age = DietMenu.ageLabels[g] ?? g
+                    TextFieldRow(label: groups.count == 1 ? "Amount for \(Self.childAgeLabels[g] ?? age)" : age,
                                  value: quantity(item, g), placeholder: "Amount")
                 }
             }
