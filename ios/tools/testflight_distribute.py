@@ -60,6 +60,74 @@ def must(method, path, body=None):
     return data
 
 
+def mask(v):
+    v = str(v or "")
+    return v[:2] + "…" + v[-2:] if len(v) > 5 else "…"
+
+
+def fill_test_information(app_id):
+    """Fill TestFlight Test Information from what the App Store listing already
+    has: the App Review contact and demo sign-in, the description, and the
+    privacy policy link. Only empty fields are filled; nothing is invented."""
+    versions = must("GET", f"/apps/{app_id}/appStoreVersions?limit=10")["data"]
+    review, description = {}, ""
+    for v in versions:
+        _, r = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail")
+        a = (r.get("data") or {}).get("attributes") or {}
+        if not review and a.get("contactEmail"):
+            review = a
+        if not description:
+            locs = must("GET", f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]
+            loc = next((l for l in locs if l["attributes"]["locale"].startswith("en")), locs[0] if locs else None)
+            description = ((loc or {}).get("attributes") or {}).get("description") or ""
+        if review and description:
+            break
+
+    privacy = ""
+    for info in must("GET", f"/apps/{app_id}/appInfos")["data"]:
+        for l in must("GET", f"/appInfos/{info['id']}/appInfoLocalizations")["data"]:
+            privacy = privacy or (l["attributes"].get("privacyPolicyUrl") or "")
+
+    # Contact and demo sign-in
+    _, detail = call("GET", f"/apps/{app_id}/betaAppReviewDetail")
+    bd = detail.get("data") or {}
+    have = bd.get("attributes") or {}
+    keys = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail",
+            "demoAccountName", "demoAccountPassword", "demoAccountRequired", "notes")
+    patch = {k: review[k] for k in keys if review.get(k) not in (None, "") and not have.get(k)}
+    if patch and bd.get("id"):
+        must("PATCH", f"/betaAppReviewDetails/{bd['id']}",
+             {"data": {"type": "betaAppReviewDetails", "id": bd["id"], "attributes": patch}})
+    shown = {k: (mask(v) if k in ("contactPhone", "contactEmail", "demoAccountName") else
+                 "set" if k in ("demoAccountPassword", "notes") else v) for k, v in patch.items()}
+    print("Review contact filled from App Review details:", shown or "nothing new")
+
+    # Beta app description, feedback email, privacy link
+    locs = must("GET", f"/apps/{app_id}/betaAppLocalizations")["data"]
+    mine = next((l for l in locs if l["attributes"]["locale"].startswith("en")), None)
+    cur = (mine or {}).get("attributes") or {}
+    attrs = {}
+    if description and not cur.get("description"):
+        attrs["description"] = description[:4000]
+    if review.get("contactEmail") and not cur.get("feedbackEmail"):
+        attrs["feedbackEmail"] = review["contactEmail"]
+    if privacy and not cur.get("privacyPolicyUrl"):
+        attrs["privacyPolicyUrl"] = privacy
+    if attrs:
+        if mine:
+            must("PATCH", f"/betaAppLocalizations/{mine['id']}",
+                 {"data": {"type": "betaAppLocalizations", "id": mine["id"], "attributes": attrs}})
+        else:
+            must("POST", "/betaAppLocalizations", {"data": {
+                "type": "betaAppLocalizations", "attributes": {"locale": "en-US", **attrs},
+                "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+    print("Beta description/feedback/privacy filled:", sorted(attrs) or "nothing new")
+    if not review:
+        print("::warning::No App Review contact found on any App Store version; fill the contact by hand.")
+    if not description:
+        print("::warning::No App Store description found; write the beta description by hand.")
+
+
 def main():
     bundle = os.environ["BUNDLE_ID"]
     app = must("GET", f"/apps?filter[bundleId]={bundle}&limit=1")["data"]
@@ -131,6 +199,9 @@ def main():
         print(f"Created external group '{name}' (no testers in it yet)")
     must("POST", f"/betaGroups/{ext['id']}/relationships/builds", link)
     print(f"External group '{name}': build {version} added")
+
+    if os.environ.get("FILL_TEST_INFO", "").lower() == "true":
+        fill_test_information(app_id)
 
     # Beta App Review needs contact details on the app; say what is missing.
     _, detail = call("GET", f"/apps/{app_id}/betaAppReviewDetail")
