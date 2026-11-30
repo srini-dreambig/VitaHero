@@ -137,6 +137,26 @@ def fill_test_information(app_id):
         print("::warning::No App Store description found; write the beta description by hand.")
 
 
+def report_status(app_id, build_id, version):
+    """Read-only: where the build stands with Beta App Review and testers."""
+    _, sub = call("GET", f"/betaAppReviewSubmissions?filter[build]={build_id}")
+    for s in sub.get("data") or []:
+        a = s["attributes"]
+        print(f"Build {version} Beta App Review: {a.get('betaReviewState')} "
+              f"(submitted {a.get('submittedDate') or '?'})")
+    if not sub.get("data"):
+        print(f"Build {version}: no Beta App Review submission found")
+    _, state = call("GET", f"/builds/{build_id}/buildBetaDetail")
+    a = (state.get("data") or {}).get("attributes", {})
+    print(f"Internal: {a.get('internalBuildState')}  External: {a.get('externalBuildState')}")
+    for g in must("GET", f"/apps/{app_id}/betaGroups?limit=200")["data"]:
+        ga = g["attributes"]
+        _, testers = call("GET", f"/betaGroups/{g['id']}/betaTesters?limit=200&fields[betaTesters]=state")
+        kind = "internal" if ga.get("isInternalGroup") else "external"
+        link = " public link on" if ga.get("publicLinkEnabled") else ""
+        print(f"Group '{ga['name']}' ({kind}): {len(testers.get('data') or [])} testers{link}")
+
+
 def main():
     bundle = os.environ["BUNDLE_ID"]
     app = must("GET", f"/apps?filter[bundleId]={bundle}&limit=1")["data"]
@@ -168,6 +188,10 @@ def main():
         sys.exit("Timed out waiting for Apple to process the build.")
     build_id = build["id"]
     version = build["attributes"]["version"]
+
+    if os.environ.get("STATUS_ONLY", "").lower() == "true":
+        report_status(app_id, build_id, version)
+        return
 
     # "What to test"
     whats_new = os.environ.get("WHATS_NEW", "").strip()

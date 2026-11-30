@@ -28,6 +28,10 @@ on:
         description: 'Fill empty Test Information from the App Store listing and App Review details'
         type: boolean
         default: false
+      status_only:
+        description: 'Only report review and tester status; change nothing'
+        type: boolean
+        default: false
       contact_first_name:
         description: 'Test Information contact: first name (with fill_test_info)'
         required: false
@@ -70,6 +74,7 @@ jobs:
           SKIP_EXTERNAL: ${{ inputs.external == false }}
           WHATS_NEW: ${{ inputs.whats_new }}
           FILL_TEST_INFO: ${{ inputs.fill_test_info }}
+          STATUS_ONLY: ${{ inputs.status_only }}
           CONTACT_FIRST_NAME: ${{ inputs.contact_first_name }}
           CONTACT_LAST_NAME: ${{ inputs.contact_last_name }}
           CONTACT_PHONE: ${{ inputs.contact_phone }}
