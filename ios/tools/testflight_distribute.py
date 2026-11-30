@@ -244,6 +244,14 @@ def main():
         print("::warning::Test Information is missing " + ", ".join(missing) +
               ". Fill it in App Store Connect > TestFlight > Test Information.")
 
+    # Adding the build to another group must not try to submit it twice.
+    _, prior = call("GET", f"/betaAppReviewSubmissions?filter[build]={build_id}")
+    if prior.get("data"):
+        state = prior["data"][0]["attributes"].get("betaReviewState")
+        print(f"Build {version} is already submitted for Beta App Review: {state}")
+        report_status(app_id, build_id, version)
+        return
+
     status, data = call("POST", "/betaAppReviewSubmissions",
                         {"data": {"type": "betaAppReviewSubmissions",
                                   "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
