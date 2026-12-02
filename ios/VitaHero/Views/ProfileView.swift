@@ -73,6 +73,7 @@ struct ProfileView: View {
             }
         }
         .navigationTitle(L("nav_profile"))
+        .navigationBarTitleDisplayMode(.inline)
         .refreshable { await auth.refreshProfile() }
         .alert(L("your_name"), isPresented: $editingName) {
             TextField(L("name_placeholder"), text: $name)

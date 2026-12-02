@@ -86,6 +86,7 @@ struct ClinicianCampsView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("clin_my_camps"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { confirmLogout = true } label: {

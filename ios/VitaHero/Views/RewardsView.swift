@@ -125,6 +125,7 @@ struct RewardsView: View {
             }
         }
         .navigationTitle(L("hero_badges"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { if kidId == nil { ToolbarItem(placement: .navigationBarTrailing) { BellButton() } } }
         .task(id: kid?.id) { if let id = kid?.id { await store.loadKid(id) } }
         .refreshable { if let id = kid?.id { await store.loadKid(id) } }

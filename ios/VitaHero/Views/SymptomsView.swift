@@ -17,7 +17,12 @@ struct SymptomsView: View {
     var body: some View {
         List {
             if kidId == nil { KidPicker().listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
-            if let error { Banner(text: error).listRowInsets(EdgeInsets()) }
+            if let error {
+                Section {
+                    Banner(text: error).listRowInsets(EdgeInsets())
+                    Button(L("retry")) { Task { await load() } }
+                }
+            }
             if let advice, !advice.isEmpty {
                 Section {
                     Banner(text: advice, color: Brand.red)
@@ -46,12 +51,17 @@ struct SymptomsView: View {
             }
         }
         .navigationTitle(L("symptoms_title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: kid?.id) { await load() }
         .refreshable { await load() }
         .sheet(isPresented: $adding) {
-            if let kid, let data {
+            // The choices are fixed, so the form opens even when the past
+            // illnesses could not be loaded (a slow or dropped connection).
+            if let kid {
                 NavigationStack {
-                    SymptomForm(kid: kid, symptoms: data.symptoms, severities: data.severities) { saved in
+                    SymptomForm(kid: kid,
+                                symptoms: data?.symptoms.isEmpty == false ? data!.symptoms : Self.fallbackSymptoms,
+                                severities: data?.severities.isEmpty == false ? data!.severities : ["MILD", "MODERATE"]) { saved in
                         advice = saved.advice.isEmpty ? nil : saved.advice
                         if saved.advice.isEmpty { store.toast = L("symptom_saved") }
                         Task { await load() }
@@ -60,6 +70,13 @@ struct SymptomsView: View {
             }
         }
     }
+
+    /// The server's list (functions/symptoms.ts SYMPTOMS), for when it cannot be reached.
+    static let fallbackSymptoms = [
+        "Fever", "Cough", "Cold or runny nose", "Sore throat", "Ear pain", "Vomiting",
+        "Loose motions", "Stomach pain", "Headache", "Skin rash", "Eye redness or watering",
+        "Toothache", "Injury or fall",
+    ]
 
     private func load() async {
         guard let kid else { return }

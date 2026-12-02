@@ -22,6 +22,7 @@ struct ConsentListView: View {
             }
         }
         .navigationTitle(L("camp_consent_title"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

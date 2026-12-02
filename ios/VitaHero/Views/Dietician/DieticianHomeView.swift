@@ -128,6 +128,7 @@ struct DieticianSchoolsView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("My schools")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { confirmLogout = true } label: {

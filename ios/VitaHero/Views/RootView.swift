@@ -134,6 +134,7 @@ struct LanguagePickerView: View {
             }
         }
         .navigationTitle(firstRun ? "" : L("language"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func choose(_ language: AppLanguage) {

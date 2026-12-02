@@ -56,6 +56,7 @@ struct HomeView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(greeting)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .navigationBarTrailing) { BellButton() } }
         .refreshable { await store.loadAll(profile: auth.profile) }
     }

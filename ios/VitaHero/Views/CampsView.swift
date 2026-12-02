@@ -42,6 +42,7 @@ struct CampsView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(L("school_camps"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .navigationBarTrailing) { BellButton() } }
         .refreshable { await store.loadAll(profile: auth.profile) }
     }

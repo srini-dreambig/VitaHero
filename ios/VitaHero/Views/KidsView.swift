@@ -30,6 +30,7 @@ struct KidsView: View {
             }
         }
         .navigationTitle(L("my_kids"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .navigationBarTrailing) { BellButton() } }
         .refreshable { await store.loadAll(profile: auth.profile) }
     }
