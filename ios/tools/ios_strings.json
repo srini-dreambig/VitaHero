@@ -145,7 +145,8 @@
     "clin_recorded_not_signed": "Recorded, not signed",
     "clin_not_recorded_yet": "Not recorded yet",
     "clin_your_part": "Your part of what the guardian will read",
-    "clin_sign_footer_each": "The child is approved once every specialist has signed their part."
+    "clin_sign_footer_each": "The child is approved once every specialist has signed their part.",
+    "retry": "Try again"
   },
   "hi": {
     "clin_todo_done": "%1$@ बाकी · %2$@ पूरे",
@@ -293,7 +294,8 @@
     "clin_recorded_not_signed": "दर्ज, हस्ताक्षर नहीं",
     "clin_not_recorded_yet": "अभी दर्ज नहीं",
     "clin_your_part": "अभिभावक जो पढ़ेंगे, उसमें आपका हिस्सा",
-    "clin_sign_footer_each": "हर विशेषज्ञ के अपने हिस्से पर हस्ताक्षर करने के बाद ही बच्चे को मंज़ूरी मिलती है।"
+    "clin_sign_footer_each": "हर विशेषज्ञ के अपने हिस्से पर हस्ताक्षर करने के बाद ही बच्चे को मंज़ूरी मिलती है।",
+    "retry": "फिर से कोशिश करें"
   },
   "te": {
     "clin_todo_done": "%1$@ చేయాలి · %2$@ పూర్తి",
@@ -441,6 +443,7 @@
     "clin_recorded_not_signed": "నమోదైంది, సంతకం లేదు",
     "clin_not_recorded_yet": "ఇంకా నమోదు కాలేదు",
     "clin_your_part": "సంరక్షకులు చదివే దానిలో మీ భాగం",
-    "clin_sign_footer_each": "ప్రతి నిపుణుడు తమ భాగంపై సంతకం చేసిన తర్వాతే పిల్లలకు ఆమోదం లభిస్తుంది."
+    "clin_sign_footer_each": "ప్రతి నిపుణుడు తమ భాగంపై సంతకం చేసిన తర్వాతే పిల్లలకు ఆమోదం లభిస్తుంది.",
+    "retry": "మళ్లీ ప్రయత్నించండి"
   }
 }

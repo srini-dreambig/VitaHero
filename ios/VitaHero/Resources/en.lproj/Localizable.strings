@@ -532,6 +532,7 @@
 "result_not_screened" = "No result from this camp";
 "result_under_review" = "A doctor is still checking this";
 "result_under_review_sub" = "Nothing is shown until a doctor has read it. It will appear here when they are done.";
+"retry" = "Try again";
 "rights_history_sub" = "Every export, correction and withdrawal, in order.";
 "rights_history_title" = "What has happened to this record";
 "rising_hero" = "%@ is a rising hero!";
@@ -630,4 +631,3 @@
 "your_kids" = "Your kids";
 "your_name" = "Your Name";
 "your_questions" = "Your questions";
-"retry" = "Try again";
