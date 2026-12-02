@@ -108,7 +108,7 @@ private val PRE_PRIMARY = listOf("playgroup", "play group", "nursery", "pre-kg",
  * server sorts them as text, which puts 10 before 2), then anything else by
  * name, and a child with no class recorded last.
  */
-val CLASS_ORDER: Comparator<String> = compareBy<String>(
+val CLASS_ORDER = compareBy<String>(
     { classRank(it).first },
     { classRank(it).second },
     { it.trim().lowercase() },
