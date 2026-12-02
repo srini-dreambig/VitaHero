@@ -40,6 +40,7 @@ import kallam.healthcare.data.DieticianCohortDto
 import kallam.healthcare.data.DieticianViewModel
 import kallam.healthcare.data.MenuMealDto
 import kallam.healthcare.data.hasFood
+import kallam.healthcare.data.CLASS_ORDER
 import kallam.healthcare.data.classTitle
 import kallam.healthcare.ui.components.AppCard
 import kallam.healthcare.ui.components.AppListRow
@@ -345,7 +346,18 @@ private fun CohortEditor(
                 else { ticked.clear(); ticked.addAll(cohort.children.map { it.kidId }) }
             },
         )
-        cohort.children.forEach { k ->
+        // Class by class, in school order.
+        val byClass = remember(cohort.key, cohort.children) {
+            cohort.children.groupBy { it.grade.trim() }.toList().sortedWith(compareBy(CLASS_ORDER) { it.first })
+        }
+        byClass.forEach { (grade, kids) ->
+        Text(
+            (if (grade.isBlank()) "Class not recorded" else classTitle(grade)) + " (${kids.size})",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = AppSpacing.sm),
+        )
+        kids.sortedWith(compareBy({ it.section.lowercase() }, { it.name.lowercase() })).forEach { k ->
             Row(
                 Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -358,8 +370,7 @@ private fun CohortEditor(
                     Text(k.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         listOf(
-                            listOf(k.grade, k.section).filter { it.isNotBlank() }.joinToString(" "),
-                            k.age?.let { "$it yrs" } ?: "",
+                            if (k.section.isBlank()) "" else "Section ${k.section}",
                             k.band,
                             when (k.anaemia) { "SEVERE" -> "severe anaemia"; "MILD" -> "anaemia"; else -> "" },
                             if (k.toothDecay) "tooth decay" else "",
@@ -370,6 +381,7 @@ private fun CohortEditor(
                     )
                 }
             }
+        }
         }
 
         Spacer(Modifier.height(AppSpacing.lg))
@@ -462,13 +474,7 @@ private fun PlanFields(
 
 private fun summaryLine(c: DieticianCohortDto): String {
     val s = c.summary
-    val ages = when {
-        s.ageMin == null -> ""
-        s.ageMin == s.ageMax -> "age ${s.ageMin}"
-        else -> "ages ${s.ageMin}–${s.ageMax}"
-    }
     return listOf(
-        ages,
         "${s.girls} girls, ${s.boys} boys",
         if (s.severeAnaemia > 0) "${s.severeAnaemia} severe anaemia" else "",
         if (s.toothDecay > 0) "${s.toothDecay} tooth decay" else "",

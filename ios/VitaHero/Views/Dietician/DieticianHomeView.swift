@@ -160,10 +160,6 @@ func dietFocusLabel(_ focus: String) -> String {
     }
 }
 
-/// "5 B · 9 yrs" from whatever of the two is there.
-func dieticianChildLine(className: String, age: Int?) -> String {
-    [className, age.map { "\($0) yrs" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-}
 
 /// A choice in a row of choices: a class, a plan's focus, a language.
 struct DieticianChip: View {

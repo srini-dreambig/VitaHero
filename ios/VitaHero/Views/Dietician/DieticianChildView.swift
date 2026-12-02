@@ -57,7 +57,7 @@ struct DieticianChildView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(child.name).font(.vh(.title2, .bold))
                 let className = [child.grade, child.section].filter { !$0.isEmpty }.joined(separator: " ")
-                let line = [dieticianChildLine(className: className, age: child.age), child.schoolName]
+                let line = [className.isEmpty ? "" : classTitle(className), child.schoolName]
                     .filter { !$0.isEmpty }.joined(separator: " · ")
                 if !line.isEmpty { Text(line).font(.vh(.subheadline)).foregroundColor(.secondary) }
             }
@@ -76,10 +76,10 @@ struct DieticianChildView: View {
 
         // The plan
         Text("The plan").font(.vh(.headline)).padding(.top, 6)
-        if let child = r.child, !child.ageGroup.isEmpty {
-            let age = child.ageGroupLabel.isEmpty ? (DietMenu.ageLabels[child.ageGroup] ?? "") : child.ageGroupLabel
-            Text(["Age group: " + age, child.kcal].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.vh(.footnote)).foregroundColor(.secondary)
+        // The age group still picks the amounts the family sees, but it is not
+        // shown: dieticians work class by class.
+        if let child = r.child, !child.kcal.isEmpty {
+            Text("Daily energy: " + child.kcal).font(.vh(.footnote)).foregroundColor(.secondary)
         }
         if writing {
             editor

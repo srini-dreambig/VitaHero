@@ -113,16 +113,10 @@ struct DieticianGroupsView: View {
     }
 }
 
-/// "ages 8–10 · 5 girls, 4 boys · 2 severe anaemia · 1 tooth decay".
+/// "5 girls, 4 boys · 2 severe anaemia · 1 tooth decay".
 func cohortSummaryLine(_ cohort: DieticianCohort) -> String {
     let s = cohort.summary
-    var ages = ""
-    if let youngest = s.ageMin {
-        let oldest = s.ageMax.map { "\($0)" } ?? ""
-        ages = youngest == s.ageMax ? "age \(youngest)" : "ages \(youngest)–\(oldest)"
-    }
     return [
-        ages,
         "\(s.girls) girls, \(s.boys) boys",
         s.severeAnaemia > 0 ? "\(s.severeAnaemia) severe anaemia" : "",
         s.toothDecay > 0 ? "\(s.toothDecay) tooth decay" : "",
@@ -286,7 +280,11 @@ struct DieticianCohortView: View {
                 .font(.vh(.footnote, .semibold))
                 .buttonStyle(.borderless)
             }
-            ForEach(live.children) { child in
+            // Class by class, in school order; within a class by section, then name.
+            ForEach(childrenByClass, id: \.grade) { group in
+            Text((group.grade.isEmpty ? "Class not recorded" : classTitle(group.grade)) + " (\(group.kids.count))")
+                .font(.vh(.footnote, .semibold)).foregroundColor(Brand.orange).padding(.top, 6)
+            ForEach(group.kids) { child in
                 HStack(spacing: 10) {
                     Button {
                         if ticked.contains(child.kidId) { ticked.remove(child.kidId) } else { ticked.insert(child.kidId) }
@@ -312,11 +310,19 @@ struct DieticianCohortView: View {
                     .buttonStyle(.plain)
                 }
             }
+            }
         }
     }
 
+    private var childrenByClass: [(grade: String, kids: [CohortChild])] {
+        Dictionary(grouping: live.children) { $0.grade.trimmingCharacters(in: .whitespaces) }
+            .sorted { classOrder($0.key, $1.key) }
+            .map { (grade: $0.key, kids: $0.value.sorted {
+                ($0.section.lowercased(), $0.name.lowercased()) < ($1.section.lowercased(), $1.name.lowercased())
+            }) }
+    }
+
     private func childLine(_ child: CohortChild) -> String {
-        let className = [child.grade, child.section].filter { !$0.isEmpty }.joined(separator: " ")
         let anaemia: String
         switch child.anaemia {
         case "SEVERE": anaemia = "severe anaemia"
@@ -324,7 +330,7 @@ struct DieticianCohortView: View {
         default: anaemia = ""
         }
         return [
-            dieticianChildLine(className: className, age: child.age),
+            child.section.isEmpty ? "" : "Section \(child.section)",
             child.band,
             anaemia,
             child.toothDecay ? "tooth decay" : "",
@@ -549,4 +555,24 @@ struct DieticianTemplateView: View {
 func classTitle(_ label: String) -> String {
     let t = label.trimmingCharacters(in: .whitespaces)
     return t.lowercased().hasPrefix("class") ? t : "Class \(t)"
+}
+
+private let prePrimaryClasses = ["playgroup", "play group", "nursery", "pre-kg", "prekg", "pre kg", "lkg", "kg", "ukg"]
+
+/// Classes in school order: pre-primary first, then 1, 2 … 12 by number (the
+/// server sorts them as text, which puts 10 before 2), then anything else by
+/// name, and a child with no class recorded last.
+func classOrder(_ a: String, _ b: String) -> Bool {
+    let ra = classRank(a), rb = classRank(b)
+    if ra != rb { return ra < rb }
+    return a.trimmingCharacters(in: .whitespaces).lowercased() < b.trimmingCharacters(in: .whitespaces).lowercased()
+}
+
+private func classRank(_ label: String) -> (Int, Int) {
+    var t = label.trimmingCharacters(in: .whitespaces).lowercased()
+    if t.hasPrefix("class") { t = String(t.dropFirst(5)).trimmingCharacters(in: .whitespaces) }
+    if t.isEmpty { return (3, 0) }
+    if let pre = prePrimaryClasses.firstIndex(of: t) { return (0, pre) }
+    if let n = Int(t.prefix { $0.isNumber }) { return (1, n) }
+    return (2, 0)
 }

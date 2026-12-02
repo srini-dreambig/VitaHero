@@ -101,6 +101,28 @@ data class CampChildDto(
 fun classTitle(label: String): String =
     label.trim().let { if (it.startsWith("class", ignoreCase = true)) it else "Class $it" }
 
+private val PRE_PRIMARY = listOf("playgroup", "play group", "nursery", "pre-kg", "prekg", "pre kg", "lkg", "kg", "ukg")
+
+/**
+ * Classes in school order: pre-primary first, then 1, 2 … 12 by number (the
+ * server sorts them as text, which puts 10 before 2), then anything else by
+ * name, and a child with no class recorded last.
+ */
+val CLASS_ORDER: Comparator<String> = compareBy<String>(
+    { classRank(it).first },
+    { classRank(it).second },
+    { it.trim().lowercase() },
+)
+
+private fun classRank(label: String): Pair<Int, Int> {
+    val t = label.trim().lowercase().removePrefix("class").trim()
+    if (t.isEmpty()) return 3 to 0
+    val pre = PRE_PRIMARY.indexOf(t)
+    if (pre >= 0) return 0 to pre
+    val n = t.takeWhile { it.isDigit() }.toIntOrNull()
+    return if (n != null) 1 to n else 2 to 0
+}
+
 /**
  * What this person may do on this camp, decided by the server.
  *

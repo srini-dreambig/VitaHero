@@ -18,13 +18,12 @@ struct MenuEditorView: View {
     @Binding var meals: [MenuMeal]
     /// The child's age group when writing for one child: only its amount is shown.
     var childAgeGroup = ""
-    private static let childAgeLabels = ["UNDER_5": "0–5 years", "AGE_6_10": "6–10 years", "AGE_11_16": "11–16 years"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Menu").font(.vh(.subheadline, .semibold))
             Text(DietMenu.ageGroups.contains(childAgeGroup)
-                 ? "Fill in how much for this child's age group."
+                 ? "Fill in how much for this child."
                  : "The same foods for every age. Fill in how much for each age group; "
                    + "each family sees the amount for their own child.")
                 .font(.vh(.footnote)).foregroundColor(.secondary)
@@ -119,7 +118,7 @@ struct MenuEditorView: View {
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(groups, id: \.self) { g in
                     let age = DietMenu.ageLabels[g] ?? g
-                    TextFieldRow(label: groups.count == 1 ? "Amount for \(Self.childAgeLabels[g] ?? age)" : age,
+                    TextFieldRow(label: groups.count == 1 ? "Amount" : age,
                                  value: quantity(item, g), placeholder: "Amount")
                 }
             }

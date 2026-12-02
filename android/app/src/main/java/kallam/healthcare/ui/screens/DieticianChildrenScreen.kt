@@ -25,10 +25,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import kallam.healthcare.data.CLASS_ORDER
 import kallam.healthcare.data.DieticianViewModel
+import kallam.healthcare.data.classTitle
 import kallam.healthcare.ui.components.AppCard
 import kallam.healthcare.ui.components.AppListRow
 import kallam.healthcare.ui.components.AppScreenHeader
+import kallam.healthcare.ui.components.AppSectionTitle
 import kallam.healthcare.ui.components.AppTextField
 import kallam.healthcare.ui.components.EmptyState
 import kallam.healthcare.ui.components.IconBubble
@@ -138,14 +142,19 @@ fun DieticianChildrenScreen(
                     )
                 }
             } else {
-                items(shown, key = { it.kidId }) { child ->
+                // Class by class, in school order; within a class by section, then name.
+                val byClass = shown.groupBy { it.grade.trim() }.toList().sortedWith(compareBy(CLASS_ORDER) { it.first })
+                byClass.forEach { (grade, kids) ->
+                item(key = "class_$grade") {
+                    AppSectionTitle(
+                        (if (grade.isBlank()) "Class not recorded" else classTitle(grade)) + " (${kids.size})",
+                        Modifier.padding(top = AppSpacing.sm),
+                    )
+                }
+                items(kids.sortedWith(compareBy({ it.section.lowercase() }, { it.name.lowercase() })), key = { it.kidId }) { child ->
                     AppListRow(
                         title = child.name,
-                        subtitle = listOf(
-                            listOf(child.grade, child.section).filter { it.isNotBlank() }
-                                .joinToString(" "),
-                            child.age?.let { "$it yrs" } ?: "",
-                        ).filter { it.isNotBlank() }.joinToString(" · "),
+                        subtitle = if (child.section.isBlank()) "" else "Section ${child.section}",
                         leading = {
                             IconBubble(
                                 Icons.Outlined.Groups,
@@ -169,6 +178,7 @@ fun DieticianChildrenScreen(
                         } else null,
                         onClick = { onOpenChild(child.kidId) },
                     )
+                }
                 }
             }
         }

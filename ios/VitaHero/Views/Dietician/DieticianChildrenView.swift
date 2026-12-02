@@ -22,6 +22,14 @@ struct DieticianChildrenView: View {
         return q.isEmpty ? children : children.filter { $0.name.lowercased().contains(q) }
     }
 
+    private var byClass: [(grade: String, kids: [DieticianChild])] {
+        Dictionary(grouping: shown) { $0.grade.trimmingCharacters(in: .whitespaces) }
+            .sorted { classOrder($0.key, $1.key) }
+            .map { (grade: $0.key, kids: $0.value.sorted {
+                ($0.section.lowercased(), $0.name.lowercased()) < ($1.section.lowercased(), $1.name.lowercased())
+            }) }
+    }
+
     private var onPlan: Int { children.filter(\.hasPlan).count }
 
     var body: some View {
@@ -63,9 +71,13 @@ struct DieticianChildrenView: View {
                 }
                 .listRowBackground(Color.clear)
             } else {
-                Section {
-                    ForEach(shown) { child in
-                        NavigationLink(value: DieticianRoute.child(kidId: child.kidId)) { row(child) }
+                // Class by class, in school order; within a class by section, then name.
+                ForEach(byClass, id: \.grade) { group in
+                    Section(header: Text((group.grade.isEmpty ? "Class not recorded" : classTitle(group.grade))
+                                         + " (\(group.kids.count))")) {
+                        ForEach(group.kids) { child in
+                            NavigationLink(value: DieticianRoute.child(kidId: child.kidId)) { row(child) }
+                        }
                     }
                 }
             }
@@ -82,8 +94,7 @@ struct DieticianChildrenView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(child.name).font(.vh(.body, .semibold)).lineLimit(1)
-                let sub = dieticianChildLine(className: child.className, age: child.age)
-                if !sub.isEmpty { Text(sub).font(.vh(.caption)).foregroundColor(.secondary) }
+                if !child.section.isEmpty { Text("Section \(child.section)").font(.vh(.caption)).foregroundColor(.secondary) }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {

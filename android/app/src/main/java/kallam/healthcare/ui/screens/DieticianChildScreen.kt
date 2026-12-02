@@ -104,7 +104,6 @@ fun DieticianChildScreen(
                     listOf(it.grade, it.section).filter { p -> p.isNotBlank() }
                         .joinToString(" ")
                 },
-                record?.child?.age?.let { "$it yrs" },
                 record?.child?.schoolName,
             ).filter { it.isNotBlank() }.joinToString(" · "),
             onBack = {
@@ -153,10 +152,11 @@ fun DieticianChildScreen(
                 // ── the plan ──
                 item {
                     AppSectionTitle("The plan", Modifier.padding(top = AppSpacing.md))
-                    if (r.child.ageGroupLabel.isNotBlank()) {
+                    // The age group still picks the amounts the family sees,
+                    // but it is not shown: dieticians work class by class.
+                    if (r.child.kcal.isNotBlank()) {
                         Text(
-                            listOf("Age group: " + r.child.ageGroupLabel, r.child.kcal)
-                                .filter { it.isNotBlank() }.joinToString(" · "),
+                            "Daily energy: " + r.child.kcal,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -321,8 +321,7 @@ fun DieticianChildScreen(
                             )
                             Spacer(Modifier.height(AppSpacing.sm))
                             Text(
-                                "A plan needs a menu or a sentence the family can act on. " +
-                                    "The family sees the amounts for this child's age group (ticked).",
+                                "A plan needs a menu or a sentence the family can act on.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
