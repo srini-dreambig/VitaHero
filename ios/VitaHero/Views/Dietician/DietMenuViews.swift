@@ -24,8 +24,7 @@ struct MenuEditorView: View {
             Text("Menu").font(.vh(.subheadline, .semibold))
             Text(DietMenu.ageGroups.contains(childAgeGroup)
                  ? "Fill in how much for this child."
-                 : "The same foods for every age. Fill in how much for each age group; "
-                   + "each family sees the amount for their own child.")
+                 : "The same foods and amounts for every child in the group.")
                 .font(.vh(.footnote)).foregroundColor(.secondary)
             ForEach($meals) { $meal in
                 mealCard($meal)
@@ -37,6 +36,24 @@ struct MenuEditorView: View {
                 }
                 .font(.vh(.footnote, .semibold))
                 .buttonStyle(.borderless)
+            }
+        }
+        .onAppear(perform: oneAmountForAll)
+        .onChange(of: meals) { _ in oneAmountForAll() }
+    }
+
+    /// A group menu has one amount per food. The starter menus fill in only
+    /// the youngest group's, so copy the amount the box shows to all three:
+    /// otherwise older children's families would read no amount.
+    private func oneAmountForAll() {
+        guard !DietMenu.ageGroups.contains(childAgeGroup) else { return }
+        for mi in meals.indices {
+            for ii in meals[mi].items.indices {
+                let qty = meals[mi].items[ii].qty
+                let v = DietMenu.ageGroups.lazy.compactMap { qty[$0] }.first { !$0.isEmpty } ?? ""
+                if DietMenu.ageGroups.contains(where: { (qty[$0] ?? "") != v }) {
+                    for g in DietMenu.ageGroups { meals[mi].items[ii].qty[g] = v }
+                }
             }
         }
     }
@@ -112,16 +129,11 @@ struct MenuEditorView: View {
                     .buttonStyle(.borderless)
                     .frame(minHeight: 44)
             }
-            // For one child, only that child's age group is shown; the amounts
-            // for the other groups stay in the plan untouched.
+            // One amount box. Amounts are still stored per age group: for one
+            // child it goes to that child's group (the others stay untouched);
+            // for a group it goes to all three, so every family reads the same.
             let groups = DietMenu.ageGroups.contains(childAgeGroup) ? [childAgeGroup] : DietMenu.ageGroups
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(groups, id: \.self) { g in
-                    let age = DietMenu.ageLabels[g] ?? g
-                    TextFieldRow(label: groups.count == 1 ? "Amount" : age,
-                                 value: quantity(item, g), placeholder: "Amount")
-                }
-            }
+            TextFieldRow(label: "Amount", value: quantity(item, groups), placeholder: "Amount")
             Picker("How often", selection: item.frequency) {
                 ForEach(DietMenu.frequencies, id: \.self) { f in
                     Text(DietMenu.frequencyLabels[f] ?? f).tag(f)
@@ -131,10 +143,10 @@ struct MenuEditorView: View {
         }
     }
 
-    private func quantity(_ item: Binding<MenuItem>, _ group: String) -> Binding<String> {
+    private func quantity(_ item: Binding<MenuItem>, _ groups: [String]) -> Binding<String> {
         Binding(
-            get: { item.wrappedValue.qty[group] ?? "" },
-            set: { item.wrappedValue.qty[group] = String($0.prefix(60)) }
+            get: { groups.lazy.compactMap { item.wrappedValue.qty[$0] }.first { !$0.isEmpty } ?? "" },
+            set: { v in for g in groups { item.wrappedValue.qty[g] = String(v.prefix(60)) } }
         )
     }
 }

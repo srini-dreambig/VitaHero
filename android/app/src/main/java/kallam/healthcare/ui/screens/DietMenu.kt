@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import kallam.healthcare.data.FamilyMenuItemDto
 import kallam.healthcare.data.FamilyMenuMealDto
 import kallam.healthcare.data.MENU_AGE_GROUPS
-import kallam.healthcare.data.MENU_AGE_LABEL
 import kallam.healthcare.data.MENU_FREQUENCIES
 import kallam.healthcare.data.MENU_FREQUENCY_LABEL
 import kallam.healthcare.data.MENU_SLOTS
@@ -41,9 +41,9 @@ import kallam.healthcare.ui.theme.AppCorners
 import kallam.healthcare.ui.theme.AppSpacing
 
 /**
- * The dietician's menu: meals, the foods in each, how much for each age
- * group, and how often. The menu is the same for every age; only the
- * quantities change. The server (functions/diet-menus.ts) caps and cleans
+ * The dietician's menu: meals, the foods in each, how much, and how often.
+ * One amount per food: a group menu writes it to every age group, so each
+ * family reads the same amount. The server (functions/diet-menus.ts) caps and cleans
  * what is sent, so these limits only keep the screen from offering more.
  */
 private const val MAX_MEALS = 10
@@ -54,11 +54,18 @@ internal fun MenuEditor(meals: SnapshotStateList<MenuMealDto>, childAgeGroup: St
     Text("Menu", style = MaterialTheme.typography.titleMedium)
     Text(
         if (childAgeGroup in MENU_AGE_GROUPS) "Fill in how much for this child."
-        else "The same foods for every age. Fill in how much for each age group; " +
-            "each family sees the amount for their own child.",
+        else "The same foods and amounts for every child in the group.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    // A group menu has one amount per food. The starter menus fill in only the
+    // youngest group's, so copy the amount the box shows to all three:
+    // otherwise older children's families would read no amount.
+    if (childAgeGroup !in MENU_AGE_GROUPS) {
+        LaunchedEffect(meals.toList()) {
+            meals.forEachIndexed { i, m -> oneAmountForAll(m).let { if (it != m) meals[i] = it } }
+        }
+    }
     meals.forEachIndexed { mi, m ->
         Spacer(Modifier.height(AppSpacing.md))
         Surface(
@@ -102,6 +109,11 @@ internal fun MenuEditor(meals: SnapshotStateList<MenuMealDto>, childAgeGroup: St
         })
     }
 }
+
+private fun oneAmountForAll(m: MenuMealDto): MenuMealDto = m.copy(items = m.items.map { i ->
+    val v = MENU_AGE_GROUPS.firstNotNullOfOrNull { g -> i.qty[g]?.takeIf { it.isNotBlank() } } ?: ""
+    if (MENU_AGE_GROUPS.all { (i.qty[it] ?: "") == v }) i else i.copy(qty = i.qty + MENU_AGE_GROUPS.associateWith { v })
+})
 
 @Composable
 private fun MealHeader(mi: Int, m: MenuMealDto, meals: SnapshotStateList<MenuMealDto>) {
@@ -157,21 +169,16 @@ private fun ItemFields(
         AppTextButton("Remove", onRemove, tone = Tone.Alert)
     }
     Spacer(Modifier.height(AppSpacing.xs))
-    // For one child, only that child's age group is shown; the amounts for the
-    // other groups stay in the plan untouched.
+    // One amount box. Amounts are still stored per age group: for one child it
+    // goes to that child's group (the others stay untouched); for a group it
+    // goes to all three, so every family reads the same amount.
     val groups = if (childAgeGroup in MENU_AGE_GROUPS) listOf(childAgeGroup) else MENU_AGE_GROUPS
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-        groups.forEach { g ->
-            val age = MENU_AGE_LABEL[g] ?: g
-            AppTextField(
-                value = item.qty[g] ?: "",
-                onValueChange = { onChange(item.copy(qty = item.qty + (g to it.take(60)))) },
-                label = if (groups.size == 1) "Amount" else age,
-                placeholder = "Amount",
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
+    AppTextField(
+        value = groups.firstNotNullOfOrNull { g -> item.qty[g]?.takeIf { it.isNotBlank() } } ?: "",
+        onValueChange = { v -> onChange(item.copy(qty = item.qty + groups.associateWith { v.take(60) })) },
+        label = "Amount",
+        modifier = Modifier.fillMaxWidth(),
+    )
     Spacer(Modifier.height(AppSpacing.xs))
     SegmentedChoice(
         options = MENU_FREQUENCIES,
