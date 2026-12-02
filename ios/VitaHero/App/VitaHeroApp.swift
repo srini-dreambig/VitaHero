@@ -35,26 +35,32 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-/// Navigation titles and list backgrounds are UIKit, so the palette and the
-/// title typeface are set here once rather than in every view.
+/// Navigation titles are UIKit, so the title typeface is set here once
+/// rather than in every view.
 private func applyAppearance() {
     let ink = UIColor(red: 0x2D / 255, green: 0x2D / 255, blue: 0x2B / 255, alpha: 1)
-    let cream = UIColor.white
-    let nav = UINavigationBarAppearance()
-    nav.configureWithOpaqueBackground()
-    nav.backgroundColor = cream
-    nav.shadowColor = .clear
-    if let large = UIFont(name: "HostGrotesk-Bold", size: 32) {
-        nav.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large), .foregroundColor: ink]
+    // Only the title's typeface and colour are set here. The bar's background
+    // is the system's: see-through at the top, so the screen's own grey runs
+    // up behind the title, and the system material once content scrolls
+    // under it. A fixed opaque white bar sat above the grey screens as a
+    // separate white block.
+    func styled(_ nav: UINavigationBarAppearance) -> UINavigationBarAppearance {
+        nav.shadowColor = .clear
+        if let large = UIFont(name: "HostGrotesk-Bold", size: 32) {
+            nav.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large), .foregroundColor: ink]
+        }
+        if let inline = UIFont(name: "HostGrotesk-SemiBold", size: 17) {
+            nav.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline), .foregroundColor: ink]
+        }
+        return nav
     }
-    if let inline = UIFont(name: "HostGrotesk-SemiBold", size: 17) {
-        nav.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline), .foregroundColor: ink]
-    }
-    UINavigationBar.appearance().standardAppearance = nav
-    UINavigationBar.appearance().scrollEdgeAppearance = nav
-    UINavigationBar.appearance().compactAppearance = nav
-    UICollectionView.appearance().backgroundColor = cream
-    UITableView.appearance().backgroundColor = cream
+    let scrolled = UINavigationBarAppearance()
+    scrolled.configureWithDefaultBackground()
+    let atTop = UINavigationBarAppearance()
+    atTop.configureWithTransparentBackground()
+    UINavigationBar.appearance().standardAppearance = styled(scrolled)
+    UINavigationBar.appearance().compactAppearance = styled(scrolled)
+    UINavigationBar.appearance().scrollEdgeAppearance = styled(atTop)
 }
 
 @main
