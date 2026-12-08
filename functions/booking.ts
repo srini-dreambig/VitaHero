@@ -14,6 +14,7 @@
 //     slot and waited for a child who was never coming.
 
 import { Sql, normalizeMobile } from "./common";
+import { ApiError } from "./schools";
 import type { SmsSender } from "./messaging";
 
 /** Clinic hours a slot can be booked into, in India time. */
@@ -88,6 +89,13 @@ export async function bookAppointment(
   const doctorId = (body.doctor_id as string) || "";
   const date = body.date as string;
   const time = body.time as string;
+  // Both apps send all of these. A request missing one used to reach the
+  // INSERT and die on a NOT NULL column as a 500; it is the caller's mistake.
+  for (const k of ["id", "doctor_name", "date", "time"]) {
+    if (typeof body[k] !== "string" || !(body[k] as string).trim()) {
+      throw new ApiError(400, `Missing ${k}`, "BAD_REQUEST");
+    }
+  }
 
   const before = await sql`
     SELECT doctor_id, date, time, kid_name, profile_id FROM vita_hero.appointments WHERE id = ${id}

@@ -28,6 +28,8 @@ import { Sql } from "./common";
  * shape. SCHEMA_DDL_FINGERPRINT below is what actually enforces that, and it
  * is checked in migrate.test.ts.
  */
+// 20 — camp_findings gains an index on kid_id alone, for the dietician's
+//     class list, which counts each child's flags across every camp.
 // 19 — diet_plans and diet_plan_templates gain `meals`: the dietician's menu,
 //     meal by meal, with a quantity for each age group. Existing plans keep
 //     an empty menu and their guidance and targets.
@@ -89,7 +91,7 @@ import { Sql } from "./common";
 // 2 — adds vita_hero.record_access (K6, the record access log). An existing
 //     database stays on version 1 until this is bumped, which is exactly the
 //     failure mode the gate exists to prevent.
-export const SCHEMA_VERSION = 19;
+export const SCHEMA_VERSION = 20;
 
 /**
  * A fingerprint of every DDL statement in this worker.
@@ -110,7 +112,7 @@ export const SCHEMA_VERSION = 19;
  * means updating both lines, together, which is the point: the second line is
  * what makes you look at the first.
  */
-export const SCHEMA_DDL_FINGERPRINT = "ae7e48a8e0e42256";
+export const SCHEMA_DDL_FINGERPRINT = "688f39f63fd3c71f";
 
 /** How many statements go in one transaction — one outbound request each. */
 const BATCH = 40;
