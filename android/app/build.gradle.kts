@@ -50,8 +50,9 @@ android {
         // 1.1.14: the growth and nutrition tabs show what the camp measured.
         // 1.1.15: dietician menus with amounts per age group; children always get a colour.
         // 1.1.16: a child's plan shows only that child's age group.
-        versionCode = 1789668250
-        versionName = "1.1.16"
+        // 1.1.17: the dietician's children grouped class by class.
+        versionCode = 1789668251
+        versionName = "1.1.17"
 
         // Backend URL + auth (client-safe). AI Toolkit secrets live on the Cloudflare Worker only.
         //
