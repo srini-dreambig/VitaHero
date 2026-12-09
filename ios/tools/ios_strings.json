@@ -146,7 +146,10 @@
     "clin_not_recorded_yet": "Not recorded yet",
     "clin_your_part": "Your part of what the guardian will read",
     "clin_sign_footer_each": "The child is approved once every specialist has signed their part.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "delete_account": "Delete account",
+    "delete_account_msg": "This permanently deletes your VitaHero account, your children's profiles, health records, camp results and appointments. It cannot be undone.",
+    "delete_account_confirm": "Delete permanently"
   },
   "hi": {
     "clin_todo_done": "%1$@ बाकी · %2$@ पूरे",
@@ -295,7 +298,10 @@
     "clin_not_recorded_yet": "अभी दर्ज नहीं",
     "clin_your_part": "अभिभावक जो पढ़ेंगे, उसमें आपका हिस्सा",
     "clin_sign_footer_each": "हर विशेषज्ञ के अपने हिस्से पर हस्ताक्षर करने के बाद ही बच्चे को मंज़ूरी मिलती है।",
-    "retry": "फिर से कोशिश करें"
+    "retry": "फिर से कोशिश करें",
+    "delete_account": "खाता हटाएं",
+    "delete_account_msg": "इससे आपका VitaHero खाता, आपके बच्चों की प्रोफ़ाइल, स्वास्थ्य रिकॉर्ड, कैंप परिणाम और अपॉइंटमेंट स्थायी रूप से हट जाएंगे। इसे वापस नहीं किया जा सकता।",
+    "delete_account_confirm": "स्थायी रूप से हटाएं"
   },
   "te": {
     "clin_todo_done": "%1$@ చేయాలి · %2$@ పూర్తి",
@@ -444,6 +450,9 @@
     "clin_not_recorded_yet": "ఇంకా నమోదు కాలేదు",
     "clin_your_part": "సంరక్షకులు చదివే దానిలో మీ భాగం",
     "clin_sign_footer_each": "ప్రతి నిపుణుడు తమ భాగంపై సంతకం చేసిన తర్వాతే పిల్లలకు ఆమోదం లభిస్తుంది.",
-    "retry": "మళ్లీ ప్రయత్నించండి"
+    "retry": "మళ్లీ ప్రయత్నించండి",
+    "delete_account": "ఖాతాను తొలగించండి",
+    "delete_account_msg": "ఇది మీ VitaHero ఖాతా, మీ పిల్లల ప్రొఫైల్‌లు, ఆరోగ్య రికార్డులు, క్యాంప్ ఫలితాలు మరియు అపాయింట్‌మెంట్‌లను శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయలేరు.",
+    "delete_account_confirm": "శాశ్వతంగా తొలగించండి"
   }
 }
