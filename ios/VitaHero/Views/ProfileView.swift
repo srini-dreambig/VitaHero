@@ -7,6 +7,8 @@ struct ProfileView: View {
     @State private var name = ""
     @State private var editingName = false
     @State private var confirmLogout = false
+    @State private var confirmDelete = false
+    @State private var deleting = false
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -67,6 +69,18 @@ struct ProfileView: View {
                 Button(L("logout"), role: .destructive) { confirmLogout = true }
             }
 
+            if auth.profile != nil {
+                Section {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        HStack {
+                            Label(L("delete_account"), systemImage: "trash")
+                            if deleting { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(deleting)
+                }
+            }
+
             Section {
                 Text(L("medical_disclaimer")).font(.vh(.caption)).foregroundColor(.secondary)
                 Text("VitaHero \(version)").font(.vh(.caption)).foregroundColor(.secondary)
@@ -86,6 +100,18 @@ struct ProfileView: View {
         }
         .confirmationDialog(L("logout"), isPresented: $confirmLogout, titleVisibility: .visible) {
             Button(L("logout"), role: .destructive) { Task { await auth.signOut() } }
+        }
+        .alert(L("delete_account"), isPresented: $confirmDelete) {
+            Button(L("cancel"), role: .cancel) {}
+            Button(L("delete_account_confirm"), role: .destructive) {
+                Task {
+                    deleting = true
+                    defer { deleting = false }
+                    do { try await auth.deleteAccount() } catch { store.toast = error.localizedDescription }
+                }
+            }
+        } message: {
+            Text(L("delete_account_msg"))
         }
     }
 

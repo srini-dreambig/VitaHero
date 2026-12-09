@@ -129,6 +129,14 @@ final class AuthManager: ObservableObject {
         endSession(notice: nil)
     }
 
+    /// Erases the whole family on the server — every child, their records and
+    /// the profile — then ends the session here. Throws if the server refused,
+    /// so the account is never shown as gone while it still exists.
+    func deleteAccount() async throws {
+        try await api.delete("/api/me")
+        endSession(notice: nil)
+    }
+
     private func endSession(notice: String?) {
         guard phase != .signedOut || api.token != nil else { return }
         api.token = nil

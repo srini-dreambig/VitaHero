@@ -406,6 +406,9 @@
 "login_signup" = "Login / Sign Up";
 "login_tab" = "Login";
 "logout" = "Log out";
+"delete_account" = "Delete account";
+"delete_account_msg" = "This permanently deletes your VitaHero account, your children's profiles, health records, camp results and appointments. It cannot be undone.";
+"delete_account_confirm" = "Delete permanently";
 "mark_all_read" = "Mark all read";
 "meal_photo_allow" = "Send photos to be read";
 "meal_photo_ask_body" = "To name a dish more accurately we can send the photo to our server to be read. Or we can read it here on your phone, and the photo never leaves it. Either way the meal is logged — reading it here is just a little less accurate. You can change this later.";
